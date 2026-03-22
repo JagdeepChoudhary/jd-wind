@@ -1,0 +1,26 @@
+{
+  "name": "jd-wind",
+  "version": "1.0.0",
+  "description": "Lightweight runtime Tailwind-style CSS engine — write utility classes, get CSS on the fly.",
+  "author": "Jagdeep",
+  "license": "MIT",
+  "keywords": [
+    "tailwind",
+    "css",
+    "utility",
+    "runtime",
+    "classnames"
+  ],
+  "private": "true",
+  "type": "module",
+  "main": "./src/index.js",
+  "module": "./src/index.js",
+  "scripts": {
+    "dev": "vite",
+    "test": "node --experimental-vm-modules node_modules/.bin/jest"
+  },
+  "devDependencies": {
+    "esbuild": "^0.20.0",
+    "vite": "^8.0.1"
+  }
+}

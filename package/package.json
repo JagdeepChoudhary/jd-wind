@@ -1,0 +1,29 @@
+{
+  "name": "jd-wind",
+  "version": "1.0.0",
+  "description": "Lightweight runtime Tailwind-style CSS engine — write utility classes, get CSS on the fly.",
+  "author": "Jagdeep",
+  "license": "MIT",
+  "keywords": [
+    "tailwind",
+    "css",
+    "utility",
+    "runtime",
+    "classnames"
+  ],
+  "type": "module",
+  "main": "./src/index.js",
+  "module": "./src/index.js",
+  "exports": {
+    ".": {
+      "import": "./src/index.js"
+    }
+  },
+  "files": [
+    "src/",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --experimental-vm-modules node_modules/.bin/jest"
+  }
+}

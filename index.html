@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>jdWind — Utility CSS, No Build Step</title>
+    <script type="module" src="./src/index.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet" />
+
+    <style>
+        /* ── minimal global reset only ── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        pre {
+            white-space: pre-wrap;
+        }
+
+        /* ── dot-grid ambient texture (pseudo-element, impossible with utilities) ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(circle, #ffffff09 1px, transparent 1px);
+            background-size: 28px 28px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── scroll reveal (needs @keyframes, class toggled by JS) ── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity .6s ease, transform .6s ease;
+        }
+
+        .reveal.in {
+            opacity: 1;
+            transform: none;
+        }
+
+        .reveal.d1 {
+            transition-delay: .1s;
+        }
+
+        .reveal.d2 {
+            transition-delay: .2s;
+        }
+
+        .reveal.d3 {
+            transition-delay: .3s;
+        }
+
+        .reveal.d4 {
+            transition-delay: .4s;
+        }
+
+        .reveal.d5 {
+            transition-delay: .5s;
+        }
+
+        /* ── keyframe animations ── */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes fadeLeft {
+            from {
+                opacity: 0;
+                transform: translateX(28px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: .35;
+                transform: scale(.65);
+            }
+        }
+
+        .anim-fadeup {
+            animation: fadeUp .55s ease both;
+        }
+
+        .anim-fadeleft {
+            animation: fadeLeft .55s .3s ease both;
+        }
+
+        .anim-d1 {
+            animation-delay: .1s;
+        }
+
+        .anim-d2 {
+            animation-delay: .2s;
+        }
+
+        .anim-d3 {
+            animation-delay: .3s;
+        }
+
+        .anim-pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+
+<!-- PAGE BACKGROUND + TEXT -->
+
+<body class="jd-bg-[#04040a] jd-text-[#dde1f0]"
+    style="font-family:'DM Sans',system-ui,sans-serif;font-size:16px;line-height:1.6">
+
+    <!-- ════════════════════════════════════════════════
+       NAV
+  ═══════════════════════════════════════════════════ -->
+    <nav
+        class="jd-sticky jd-top-0 jd-z-[100] jd-border-b jd-border-[#1c1c30] jd-bg-[rgba(4,4,10,0.85)] jd-backdrop-blur-lg">
+        <div class="jd-max-w-6xl jd-mx-auto jd-px-28 jd-flex jd-items-center jd-justify-between jd-h-[60px]">
+
+            <!-- logo -->
+            <div class="jd-flex jd-items-center jd-gap-8">
+                <span class="jd-font-mono jd-font-bold jd-text-lg jd-text-white jd-tracking-tight">
+                    jd<span class="jd-text-indigo-400">Wind</span>
+                </span>
+                <span
+                    class="jd-font-mono jd-text-[11px] jd-text-cyan-400 jd-bg-[rgba(34,211,238,0.1)] jd-border jd-border-[rgba(34,211,238,0.2)] jd-px-6 jd-rounded-4 jd-leading-relaxed">v1</span>
+            </div>
+
+            <!-- links -->
+            <div class="jd-flex jd-items-center jd-gap-4">
+                <a href="#features"
+                    class="jd-text-[#6b7280] jd-text-sm jd-px-12 jd-py-6 jd-rounded-6 jd-transition jd-duration-200 jd-hover:text-[#dde1f0] jd-hover:bg-[#10101e]">Features</a>
+                <a href="#palette"
+                    class="jd-text-[#6b7280] jd-text-sm jd-px-12 jd-py-6 jd-rounded-6 jd-transition jd-duration-200 jd-hover:text-[#dde1f0] jd-hover:bg-[#10101e]">Colors</a>
+                <a href="#utilities"
+                    class="jd-text-[#6b7280] jd-text-sm jd-px-12 jd-py-6 jd-rounded-6 jd-transition jd-duration-200 jd-hover:text-[#dde1f0] jd-hover:bg-[#10101e]">Utilities</a>
+                <a href="#playground"
+                    class="jd-text-[#6b7280] jd-text-sm jd-px-12 jd-py-6 jd-rounded-6 jd-transition jd-duration-200 jd-hover:text-[#dde1f0] jd-hover:bg-[#10101e]">Playground</a>
+                <button onclick="toggleDark()"
+                    class="jd-font-mono jd-text-[13px] jd-font-medium jd-px-14 jd-py-7 jd-rounded-8 jd-border jd-border-[#252540] jd-bg-[#10101e] jd-text-[#dde1f0] jd-cursor-pointer jd-transition jd-duration-200 jd-hover:border-indigo-500 jd-hover:bg-[rgba(99,102,241,0.08)]">
+                    ⬡ Dark
+                </button>
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- ════════════════════════════════════════════════
+       HERO
+  ═══════════════════════════════════════════════════ -->
+    <section class="jd-relative jd-overflow-hidden jd-pt-[100px] jd-pb-[80px]">
+
+        <!-- glow blobs (simple divs, blurred, absolutely positioned) -->
+        <div
+            class="jd-absolute jd-top-[-150px] jd-right-[-100px] jd-w-[550px] jd-h-[550px] jd-rounded-full jd-bg-indigo-600 jd-opacity-10 jd-blur-3xl jd-pointer-events-none">
+        </div>
+        <div
+            class="jd-absolute jd-top-[200px] jd-left-[-120px] jd-w-[380px] jd-h-[380px] jd-rounded-full jd-bg-cyan-500 jd-opacity-10 jd-blur-3xl jd-pointer-events-none">
+        </div>
+
+        <div class="jd-max-w-6xl jd-mx-auto jd-px-28 jd-relative jd-z-[1]">
+            <div class="jd-grid jd-grid-cols-2 jd-gap-[60px] jd-items-center">
+
+                <!-- LEFT -->
+                <div>
+                    <!-- badge -->
+                    <div
+                        class="anim-fadeup jd-inline-flex jd-items-center jd-gap-8 jd-font-mono jd-text-[12px] jd-text-cyan-400 jd-bg-[rgba(34,211,238,0.08)] jd-border jd-border-[rgba(34,211,238,0.2)] jd-px-12 jd-py-5 jd-rounded-full jd-mb-28">
+                        <span class="anim-pulse jd-w-6 jd-h-6 jd-rounded-full jd-bg-cyan-400 jd-inline-block"></span>
+                        Runtime CSS generation · zero config
+                    </div>
+
+                    <!-- headline -->
+                    <h1 class="anim-fadeup anim-d1 jd-text-white jd-font-bold jd-leading-none jd-tracking-tighter jd-mb-24"
+                        style="font-family:'Syne',sans-serif;font-size:clamp(48px,7vw,88px)">
+                        Utility CSS.<br>
+                        <span class="jd-text-indigo-400">No build</span><br>
+                        <span class="jd-text-cyan-400">step.</span>
+                    </h1>
+
+                    <!-- sub -->
+                    <p
+                        class="anim-fadeup anim-d2 jd-text-[#6b7280] jd-text-lg jd-font-light jd-leading-relaxed jd-mb-40 jd-max-w-md">
+                        Write <strong class="jd-text-[#dde1f0] jd-font-medium">jd-* classes</strong> directly in your
+                        HTML.
+                        CSS is generated at runtime — no bundler, no PostCSS, no config file.
+                    </p>
+
+                    <!-- CTA buttons -->
+                    <div class="anim-fadeup anim-d3 jd-flex jd-items-center jd-gap-14">
+                        <a href="#playground"
+                            class="jd-inline-flex jd-items-center jd-gap-8 jd-bg-indigo-500 jd-text-white jd-font-medium jd-text-[15px] jd-px-24 jd-py-12 jd-rounded-10 jd-border jd-border-transparent jd-glow-indigo jd-transition jd-duration-200 jd-cursor-pointer jd-hover:bg-indigo-400">
+                            Try Playground →
+                        </a>
+                        <a href="#utilities"
+                            class="jd-inline-flex jd-items-center jd-gap-8 jd-text-[#6b7280] jd-text-[15px] jd-px-20 jd-py-12 jd-rounded-10 jd-border jd-border-[#252540] jd-transition jd-duration-200 jd-cursor-pointer jd-hover:text-[#dde1f0] jd-hover:border-[#3a3d5c]">
+                            View Utilities
+                        </a>
+                    </div>
+                </div>
+
+                <!-- RIGHT: code window -->
+                <div class="anim-fadeleft">
+                    <!-- titlebar -->
+                    <div
+                        class="jd-bg-[#0b0b14] jd-border jd-border-[#252540] jd-rounded-14 jd-overflow-hidden jd-shadow-2xl">
+                        <div
+                            class="jd-flex jd-items-center jd-gap-8 jd-px-16 jd-py-12 jd-border-b jd-border-[#1c1c30] jd-bg-[#10101e]">
+                            <span class="jd-w-12 jd-h-12 jd-rounded-full jd-bg-[#ff5f57] jd-inline-block"></span>
+                            <span class="jd-w-12 jd-h-12 jd-rounded-full jd-bg-[#febc2e] jd-inline-block"></span>
+                            <span class="jd-w-12 jd-h-12 jd-rounded-full jd-bg-[#28c840] jd-inline-block"></span>
+                            <span
+                                class="jd-font-mono jd-text-[11px] jd-text-[#374151] jd-ml-auto jd-bg-[#1c1c30] jd-px-10 jd-py-3 jd-rounded-4">index.html</span>
+                        </div>
+                        <!-- code body -->
+                        <div class="jd-font-mono jd-text-[13px] jd-leading-loose jd-p-22 jd-overflow-x-auto">
+                            <pre><span style="color:#6b7280;font-style:italic"><!-- just write classes --></span>
+<span style="color:#f472b6">&lt;div</span> <span style="color:#818cf8">class</span>=<span style="color:#86efac">"jd-flex
+       jd-items-center
+       jd-gap-16
+       jd-p-24
+       jd-bg-indigo-600
+       jd-text-white
+       jd-rounded-12
+       jd-hover:bg-indigo-700
+       jd-transition
+       jd-duration-200"</span><span style="color:#f472b6">&gt;</span>
+  <span style="color:#22d3ee">Hello jdWind</span> 🚀
+<span style="color:#f472b6">&lt;/div&gt;</span>
+
+<span style="color:#6b7280;font-style:italic"><!-- variants stack freely --></span>
+<span style="color:#f472b6">&lt;div</span> <span style="color:#818cf8">class</span>=<span style="color:#86efac">"jd-dark:hover:bg-gray-800"</span><span style="color:#f472b6">&gt;</span>
+<span style="color:#f472b6">&lt;/div&gt;</span></pre>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════
+       STATS BAR
+  ═══════════════════════════════════════════════════ -->
+    <div class="reveal jd-border-t jd-border-b jd-border-[#1c1c30] jd-bg-[#0b0b14]">
+        <div class="jd-max-w-6xl jd-mx-auto jd-grid jd-grid-cols-4">
+
+            <div class="jd-px-32 jd-py-28 jd-border-r jd-border-[#1c1c30]">
+                <div class="jd-text-white jd-font-bold jd-leading-none jd-mb-4"
+                    style="font-family:'Syne',sans-serif;font-size:36px">26<span class="jd-text-indigo-400">+</span>
+                </div>
+                <div class="jd-text-[13px] jd-text-[#6b7280]">Color palettes</div>
+            </div>
+
+            <div class="jd-px-32 jd-py-28 jd-border-r jd-border-[#1c1c30]">
+                <div class="jd-text-white jd-font-bold jd-leading-none jd-mb-4"
+                    style="font-family:'Syne',sans-serif;font-size:36px">300<span class="jd-text-indigo-400">+</span>
+                </div>
+                <div class="jd-text-[13px] jd-text-[#6b7280]">Utility classes</div>
+            </div>
+
+            <div class="jd-px-32 jd-py-28 jd-border-r jd-border-[#1c1c30]">
+                <div class="jd-text-white jd-font-bold jd-leading-none jd-mb-4"
+                    style="font-family:'Syne',sans-serif;font-size:36px">0<span class="jd-text-indigo-400">kb</span>
+                </div>
+                <div class="jd-text-[13px] jd-text-[#6b7280]">Config required</div>
+            </div>
+
+            <div class="jd-px-32 jd-py-28">
+                <div class="jd-text-white jd-font-bold jd-leading-none jd-mb-4"
+                    style="font-family:'Syne',sans-serif;font-size:36px">∞</div>
+                <div class="jd-text-[13px] jd-text-[#6b7280]">Arbitrary values</div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════
+       FEATURES
+  ═══════════════════════════════════════════════════ -->
+    <section id="features" class="jd-py-[90px]">
+        <div class="jd-max-w-6xl jd-mx-auto jd-px-28">
+
+            <!-- heading -->
+            <div class="reveal jd-mb-48">
+                <div
+                    class="jd-inline-block jd-font-mono jd-text-[11px] jd-text-indigo-400 jd-bg-[rgba(99,102,241,0.1)] jd-border jd-border-[rgba(99,102,241,0.25)] jd-px-10 jd-py-3 jd-rounded-4 jd-uppercase jd-tracking-wider jd-mb-14">
+                    Core features</div>
+                <h2 class="jd-text-white jd-font-bold jd-leading-tight jd-tracking-tighter jd-mb-12"
+                    style="font-family:'Syne',sans-serif;font-size:clamp(28px,4vw,42px)">Everything you need.<br>Nothing
+                    you don't.</h2>
+                <p class="jd-text-[#6b7280] jd-text-base jd-font-light jd-leading-relaxed jd-max-w-md">A focused utility
+                    engine that does one thing exceptionally well — turning class names into CSS at runtime.</p>
+            </div>
+
+            <!-- grid -->
+            <div
+                class="jd-grid jd-grid-cols-3 jd-gap-[2px] jd-bg-[#1c1c30] jd-border jd-border-[#1c1c30] jd-rounded-16 jd-overflow-hidden">
+
+                <div class="reveal d1 jd-bg-[#0b0b14] jd-p-32 jd-transition jd-duration-200 jd-hover:bg-[#10101e]">
+                    <div
+                        class="jd-w-44 jd-h-44 jd-rounded-10 jd-bg-[#10101e] jd-border jd-border-[#252540] jd-flex jd-items-center jd-justify-center jd-text-xl jd-mb-18">
+                        ⚡</div>
+                    <div class="jd-text-white jd-font-bold jd-text-lg jd-mb-8" style="font-family:'Syne',sans-serif">
+                        Zero build step</div>
+                    <p class="jd-text-[14px] jd-text-[#6b7280] jd-leading-relaxed jd-font-light">Drop a single script
+                        tag and start writing. No PostCSS, no Webpack, no Vite, no config file.</p>
+                </div>
+
+                <div class="reveal d2 jd-bg-[#0b0b14] jd-p-32 jd-transition jd-duration-200 jd-hover:bg-[#10101e]">
+                    <div
+                        class="jd-w-44 jd-h-44 jd-rounded-10 jd-bg-[#10101e] jd-border jd-border-[#252540] jd-flex jd-items-center jd-justify-center jd-text-xl jd-mb-18">
+                        🎯</div>
+                    <div class="jd-text-white jd-font-bold jd-text-lg jd-mb-8" style="font-family:'Syne',sans-serif">One
+                        class → one rule</div>
+                    <p class="jd-text-[14px] jd-text-[#6b7280] jd-leading-relaxed jd-font-light">Each class produces
+                        exactly one CSS rule block. Predictable, debuggable, collision-free by design.</p>
+                </div>
+
+                <div class="reveal d3 jd-bg-[#0b0b14] jd-p-32 jd-transition jd-duration-200 jd-hover:bg-[#10101e]">
+                    <div
+                        class="jd-w-44 jd-h-44 jd-rounded-10 jd-bg-[#10101e] jd-border jd-border-[#252540] jd-flex jd-items-center jd-justify-center jd-text-xl jd-mb-18">
+                        🌗</div>
+                    <div class="jd-text-white jd-font-bold jd-text-lg jd-mb-8" style="font-family:'Syne',sans-serif">
+                        Dark mode built-in</div>
+                    <p class="jd-text-[14px] jd-text-[#6b7280] jd-leading-relaxed jd-font-light">Toggle <code
+                            class="jd-font-mono jd-text-[12px] jd-text-indigo-400">.jd-dark</code> on any ancestor. No
+                        extra stylesheet.</p>
+                </div>
+
+                <div class="reveal d1 jd-bg-[#0b0b14] jd-p-32 jd-transition jd-duration-200 jd-hover:bg-[#10101e]">
+                    <div
+                        class="jd-w-44 jd-h-44 jd-rounded-10 jd-bg-[#10101e] jd-border jd-border-[#252540] jd-flex jd-items-center jd-justify-center jd-text-xl jd-mb-18">
+                        📐</div>
+                    <div class="jd-text-white jd-font-bold jd-text-lg jd-mb-8" style="font-family:'Syne',sans-serif">
+                        Stacked variants</div>
+                    <p class="jd-text-[14px] jd-text-[#6b7280] jd-leading-relaxed jd-font-light">Combine any variants
+                        freely — <code class="jd-font-mono jd-text-[12px] jd-text-cyan-400">dark:hover:md:</code> all
+                        work together.</p>
+                </div>
+
+                <div class="reveal d2 jd-bg-[#0b0b14] jd-p-32 jd-transition jd-duration-200 jd-hover:bg-[#10101e]">
+                    <div
+                        class="jd-w-44 jd-h-44 jd-rounded-10 jd-bg-[#10101e] jd-border jd-border-[#252540] jd-flex jd-items-center jd-justify-center jd-text-xl jd-mb-18">
+                        🎨</div>
+                    <div class="jd-text-white jd-font-bold jd-text-lg jd-mb-8" style="font-family:'Syne',sans-serif">26
+                        color palettes</div>
+                    <p class="jd-text-[14px] jd-text-[#6b7280] jd-leading-relaxed jd-font-light">Full Tailwind suite
+                        plus custom picks — taupe, mauve, mist, olive. All 11 shades each.</p>
+                </div>
+
+                <div class="reveal d3 jd-bg-[#0b0b14] jd-p-32 jd-transition jd-duration-200 jd-hover:bg-[#10101e]">
+                    <div
+                        class="jd-w-44 jd-h-44 jd-rounded-10 jd-bg-[#10101e] jd-border jd-border-[#252540] jd-flex jd-items-center jd-justify-center jd-text-xl jd-mb-18">
+                        🔧</div>
+                    <div class="jd-text-white jd-font-bold jd-text-lg jd-mb-8" style="font-family:'Syne',sans-serif">
+                        Arbitrary values</div>
+                    <p class="jd-text-[14px] jd-text-[#6b7280] jd-leading-relaxed jd-font-light">Any utility accepts
+                        <code class="jd-font-mono jd-text-[12px] jd-text-green-400">-[value]</code> syntax — pixels,
+                        calc(), CSS vars, anything.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════
+       COLOR PALETTE
+  ═══════════════════════════════════════════════════ -->
+    <div class="jd-bg-[#1c1c30] jd-h-[1px]"></div>
+
+    <section id="palette" class="jd-py-[80px]">
+        <div class="jd-max-w-6xl jd-mx-auto jd-px-28">
+
+            <div class="reveal jd-mb-48">
+                <div
+                    class="jd-inline-block jd-font-mono jd-text-[11px] jd-text-indigo-400 jd-bg-[rgba(99,102,241,0.1)] jd-border jd-border-[rgba(99,102,241,0.25)] jd-px-10 jd-py-3 jd-rounded-4 jd-uppercase jd-tracking-wider jd-mb-14">
+                    Color system</div>
+                <h2 class="jd-text-white jd-font-bold jd-leading-tight jd-tracking-tighter jd-mb-12"
+                    style="font-family:'Syne',sans-serif;font-size:clamp(28px,4vw,42px)">26 palettes. 286 shades.</h2>
+                <p class="jd-text-[#6b7280] jd-font-light jd-leading-relaxed jd-max-w-md">Every color ships with 11
+                    shades (50–950). Use as
+                    <code class="jd-font-mono jd-text-indigo-400 jd-text-sm">bg-</code>,
+                    <code class="jd-font-mono jd-text-indigo-400 jd-text-sm">text-</code>, or
+                    <code class="jd-font-mono jd-text-indigo-400 jd-text-sm">border-</code>.
+                </p>
+            </div>
+
+            <!-- swatch grid (populated by JS below) -->
+            <div id="color-grid" class="reveal jd-grid jd-gap-12"
+                style="grid-template-columns:repeat(auto-fill,minmax(112px,1fr))"></div>
+
+        </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════
+       UTILITIES REFERENCE
+  ═══════════════════════════════════════════════════ -->
+    <div class="jd-bg-[#1c1c30] jd-h-[1px]"></div>
+
+    <section id="utilities" class="jd-py-[80px]">
+        <div class="jd-max-w-6xl jd-mx-auto jd-px-28">
+
+            <div class="reveal jd-mb-48">
+                <div
+                    class="jd-inline-block jd-font-mono jd-text-[11px] jd-text-indigo-400 jd-bg-[rgba(99,102,241,0.1)] jd-border jd-border-[rgba(99,102,241,0.25)] jd-px-10 jd-py-3 jd-rounded-4 jd-uppercase jd-tracking-wider jd-mb-14">
+                    Utilities</div>
+                <h2 class="jd-text-white jd-font-bold jd-leading-tight jd-tracking-tighter jd-mb-12"
+                    style="font-family:'Syne',sans-serif;font-size:clamp(28px,4vw,42px)">All the primitives.</h2>
+                <p class="jd-text-[#6b7280] jd-font-light jd-leading-relaxed jd-max-w-md">Every utility maps to exactly
+                    one CSS declaration. Hover any chip to highlight.</p>
+            </div>
+
+            <div
+                class="jd-grid jd-grid-cols-3 jd-gap-[2px] jd-bg-[#1c1c30] jd-border jd-border-[#1c1c30] jd-rounded-16 jd-overflow-hidden reveal">
+
+                <!-- card macro repeated for each category -->
+                <div class="jd-bg-[#0b0b14] jd-p-26">
+                    <div
+                        class="jd-flex jd-items-center jd-gap-8 jd-font-mono jd-text-[13px] jd-font-bold jd-text-indigo-400 jd-mb-14">
+                        <span class="jd-w-6 jd-h-6 jd-rounded-full jd-bg-indigo-400 jd-inline-block"></span>Layout
+                    </div>
+                    <ul class="jd-list-none jd-flex jd-flex-col jd-gap-4">
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-flex</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-grid</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-inline-block</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-hidden</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-relative / jd-absolute</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-sticky / jd-fixed</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-overflow-hidden</li>
+                    </ul>
+                </div>
+
+                <div class="jd-bg-[#0b0b14] jd-p-26">
+                    <div
+                        class="jd-flex jd-items-center jd-gap-8 jd-font-mono jd-text-[13px] jd-font-bold jd-text-indigo-400 jd-mb-14">
+                        <span class="jd-w-6 jd-h-6 jd-rounded-full jd-bg-indigo-400 jd-inline-block"></span>Flexbox
+                    </div>
+                    <ul class="jd-list-none jd-flex jd-flex-col jd-gap-4">
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-flex-row / jd-flex-col</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-items-center / jd-items-start</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-justify-between</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-flex-1 / jd-flex-none</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-gap-{n}</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-gap-x-{n} / jd-gap-y-{n}</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-self-center</li>
+                    </ul>
+                </div>
+
+                <div class="jd-bg-[#0b0b14] jd-p-26">
+                    <div
+                        class="jd-flex jd-items-center jd-gap-8 jd-font-mono jd-text-[13px] jd-font-bold jd-text-indigo-400 jd-mb-14">
+                        <span class="jd-w-6 jd-h-6 jd-rounded-full jd-bg-indigo-400 jd-inline-block"></span>Spacing
+                    </div>
+                    <ul class="jd-list-none jd-flex jd-flex-col jd-gap-4">
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-p-{n}</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-px-{n} / jd-py-{n}</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-pt-{n} / jd-pb-{n}</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-m-{n} / jd-mx-auto</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-mx-{n} / jd-my-{n}</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-mt-{n} / jd-mb-{n}</li>
+                    </ul>
+                </div>
+
+                <div class="jd-bg-[#0b0b14] jd-p-26">
+                    <div
+                        class="jd-flex jd-items-center jd-gap-8 jd-font-mono jd-text-[13px] jd-font-bold jd-text-indigo-400 jd-mb-14">
+                        <span class="jd-w-6 jd-h-6 jd-rounded-full jd-bg-indigo-400 jd-inline-block"></span>Sizing
+                    </div>
+                    <ul class="jd-list-none jd-flex jd-flex-col jd-gap-4">
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-w-{n} / jd-h-{n}</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-w-full / jd-h-full</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-w-screen / jd-h-screen</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-min-h-screen</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-max-w-{xs→7xl}</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-w-1/2 / jd-w-1/3 …</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-w-[calc(100%-2rem)]</li>
+                    </ul>
+                </div>
+
+                <div class="jd-bg-[#0b0b14] jd-p-26">
+                    <div
+                        class="jd-flex jd-items-center jd-gap-8 jd-font-mono jd-text-[13px] jd-font-bold jd-text-indigo-400 jd-mb-14">
+                        <span class="jd-w-6 jd-h-6 jd-rounded-full jd-bg-indigo-400 jd-inline-block"></span>Typography
+                    </div>
+                    <ul class="jd-list-none jd-flex jd-flex-col jd-gap-4">
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-text-{xs→8xl}</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-font-bold / jd-font-medium</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-uppercase / jd-capitalize</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-text-center / jd-text-right</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-leading-tight / jd-leading-loose</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-tracking-wide / jd-tracking-wider</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-truncate</li>
+                    </ul>
+                </div>
+
+                <div class="jd-bg-[#0b0b14] jd-p-26">
+                    <div
+                        class="jd-flex jd-items-center jd-gap-8 jd-font-mono jd-text-[13px] jd-font-bold jd-text-indigo-400 jd-mb-14">
+                        <span class="jd-w-6 jd-h-6 jd-rounded-full jd-bg-indigo-400 jd-inline-block"></span>Effects &
+                        Transition
+                    </div>
+                    <ul class="jd-list-none jd-flex jd-flex-col jd-gap-4">
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-opacity-{n}</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-shadow / jd-shadow-lg</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-blur / jd-blur-xl</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-backdrop-blur-lg</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-transition / jd-duration-300</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-cursor-pointer</li>
+                        <li
+                            class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-px-8 jd-py-3 jd-rounded-4 jd-cursor-default jd-transition jd-duration-150 jd-hover:bg-[rgba(99,102,241,0.1)] jd-hover:text-[#dde1f0]">
+                            jd-scale-{n} / jd-rotate-{n}</li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════
+       VARIANTS
+  ═══════════════════════════════════════════════════ -->
+    <div class="jd-bg-[#1c1c30] jd-h-[1px]"></div>
+
+    <section class="jd-py-[80px]">
+        <div class="jd-max-w-6xl jd-mx-auto jd-px-28">
+
+            <div class="reveal jd-mb-40">
+                <div
+                    class="jd-inline-block jd-font-mono jd-text-[11px] jd-text-indigo-400 jd-bg-[rgba(99,102,241,0.1)] jd-border jd-border-[rgba(99,102,241,0.25)] jd-px-10 jd-py-3 jd-rounded-4 jd-uppercase jd-tracking-wider jd-mb-14">
+                    Variants</div>
+                <h2 class="jd-text-white jd-font-bold jd-leading-tight jd-tracking-tighter jd-mb-12"
+                    style="font-family:'Syne',sans-serif;font-size:clamp(28px,4vw,42px)">Stack them freely.</h2>
+                <p class="jd-text-[#6b7280] jd-font-light jd-leading-relaxed jd-max-w-md">Pseudo-class, dark mode, and
+                    responsive variants combine in any order.</p>
+            </div>
+
+            <!-- 4 variant cards -->
+            <div class="reveal jd-grid jd-grid-cols-4 jd-gap-16">
+
+                <div
+                    class="jd-bg-[#0b0b14] jd-border jd-border-[#252540] jd-rounded-12 jd-p-24 jd-transition jd-duration-200 jd-hover:border-[rgba(251,191,36,0.5)] jd-hover:bg-[#10101e]">
+                    <span
+                        class="jd-inline-block jd-font-mono jd-text-[13px] jd-font-bold jd-text-amber-400 jd-bg-[rgba(251,191,36,0.1)] jd-px-10 jd-py-4 jd-rounded-5 jd-mb-12">hover:</span>
+                    <div class="jd-font-mono jd-text-[11px] jd-text-[#6b7280] jd-leading-loose">
+                        jd-<span class="jd-text-[#dde1f0]">hover:</span>bg-indigo-600<br>
+                        jd-<span class="jd-text-[#dde1f0]">hover:</span>text-white<br>
+                        jd-<span class="jd-text-[#dde1f0]">hover:</span>scale-105<br>
+                        jd-<span class="jd-text-[#dde1f0]">hover:</span>opacity-100
+                    </div>
+                </div>
+
+                <div
+                    class="jd-bg-[#0b0b14] jd-border jd-border-[#252540] jd-rounded-12 jd-p-24 jd-transition jd-duration-200 jd-hover:border-[rgba(34,211,238,0.4)] jd-hover:bg-[#10101e]">
+                    <span
+                        class="jd-inline-block jd-font-mono jd-text-[13px] jd-font-bold jd-text-cyan-400 jd-bg-[rgba(34,211,238,0.1)] jd-px-10 jd-py-4 jd-rounded-5 jd-mb-12">focus:</span>
+                    <div class="jd-font-mono jd-text-[11px] jd-text-[#6b7280] jd-leading-loose">
+                        jd-<span class="jd-text-[#dde1f0]">focus:</span>border-indigo-500<br>
+                        jd-<span class="jd-text-[#dde1f0]">focus:</span>ring<br>
+                        jd-<span class="jd-text-[#dde1f0]">focus:</span>outline-none<br>
+                        jd-<span class="jd-text-[#dde1f0]">focus-visible:</span>ring
+                    </div>
+                </div>
+
+                <div
+                    class="jd-bg-[#0b0b14] jd-border jd-border-[#252540] jd-rounded-12 jd-p-24 jd-transition jd-duration-200 jd-hover:border-[rgba(167,139,250,0.4)] jd-hover:bg-[#10101e]">
+                    <span
+                        class="jd-inline-block jd-font-mono jd-text-[13px] jd-font-bold jd-text-violet-400 jd-bg-[rgba(167,139,250,0.1)] jd-px-10 jd-py-4 jd-rounded-5 jd-mb-12">dark:</span>
+                    <div class="jd-font-mono jd-text-[11px] jd-text-[#6b7280] jd-leading-loose">
+                        jd-<span class="jd-text-[#dde1f0]">dark:</span>bg-gray-900<br>
+                        jd-<span class="jd-text-[#dde1f0]">dark:</span>text-gray-100<br>
+                        jd-<span class="jd-text-[#dde1f0]">dark:</span>border-gray-700<br>
+                        add .jd-dark to &lt;html&gt;
+                    </div>
+                </div>
+
+                <div
+                    class="jd-bg-[#0b0b14] jd-border jd-border-[#252540] jd-rounded-12 jd-p-24 jd-transition jd-duration-200 jd-hover:border-[rgba(74,222,128,0.4)] jd-hover:bg-[#10101e]">
+                    <span
+                        class="jd-inline-block jd-font-mono jd-text-[13px] jd-font-bold jd-text-green-400 jd-bg-[rgba(74,222,128,0.1)] jd-px-10 jd-py-4 jd-rounded-5 jd-mb-12">md:
+                        lg: xl:</span>
+                    <div class="jd-font-mono jd-text-[11px] jd-text-[#6b7280] jd-leading-loose">
+                        jd-<span class="jd-text-[#dde1f0]">md:</span>flex-col<br>
+                        jd-<span class="jd-text-[#dde1f0]">lg:</span>grid-cols-3<br>
+                        jd-<span class="jd-text-[#dde1f0]">xl:</span>text-5xl<br>
+                        jd-<span class="jd-text-[#dde1f0]">sm:</span>hidden
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- stacked variants demo -->
+            <div class="reveal jd-mt-28 jd-bg-[#10101e] jd-border jd-border-[#252540] jd-rounded-12 jd-p-28">
+                <div class="jd-font-mono jd-text-[11px] jd-text-[#6b7280] jd-uppercase jd-tracking-wider jd-mb-16">
+                    Stacked variant examples</div>
+
+                <div class="jd-flex jd-items-center jd-gap-16 jd-mb-10 jd-flex-wrap">
+                    <span class="jd-font-mono jd-text-[13px] jd-text-indigo-400">jd-dark:hover:bg-indigo-700</span>
+                    <span class="jd-text-[#6b7280]">→</span>
+                    <span class="jd-font-mono jd-text-[12px] jd-text-[#6b7280]">.jd-dark
+                        .jd-dark\:hover\:bg-indigo-700:hover</span>
+                </div>
+                <div class="jd-flex jd-items-center jd-gap-16 jd-mb-10 jd-flex-wrap">
+                    <span class="jd-font-mono jd-text-[13px] jd-text-indigo-400">jd-md:hover:text-indigo-400</span>
+                    <span class="jd-text-[#6b7280]">→</span>
+                    <span class="jd-font-mono jd-text-[12px] jd-text-[#6b7280]">@media (min-width:768px) { …:hover {
+                        color:#818cf8 } }</span>
+                </div>
+                <div class="jd-flex jd-items-center jd-gap-16 jd-flex-wrap">
+                    <span class="jd-font-mono jd-text-[13px] jd-text-indigo-400">jd-dark:md:bg-gray-950</span>
+                    <span class="jd-text-[#6b7280]">→</span>
+                    <span class="jd-font-mono jd-text-[12px] jd-text-[#6b7280]">@media (min-width:768px) { .jd-dark
+                        .selector { … } }</span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════
+       PLAYGROUND
+  ═══════════════════════════════════════════════════ -->
+    <div class="jd-bg-[#1c1c30] jd-h-[1px]"></div>
+
+    <section id="playground" class="jd-py-[80px]">
+        <div class="jd-max-w-6xl jd-mx-auto jd-px-28">
+
+            <div class="reveal jd-mb-40">
+                <div
+                    class="jd-inline-block jd-font-mono jd-text-[11px] jd-text-indigo-400 jd-bg-[rgba(99,102,241,0.1)] jd-border jd-border-[rgba(99,102,241,0.25)] jd-px-10 jd-py-3 jd-rounded-4 jd-uppercase jd-tracking-wider jd-mb-14">
+                    Playground</div>
+                <h2 class="jd-text-white jd-font-bold jd-leading-tight jd-tracking-tighter jd-mb-12"
+                    style="font-family:'Syne',sans-serif;font-size:clamp(28px,4vw,42px)">Try it live.</h2>
+                <p class="jd-text-[#6b7280] jd-font-light jd-leading-relaxed">Edit HTML on the left — the preview
+                    updates instantly as you type.</p>
+            </div>
+
+            <div class="reveal jd-bg-[#0b0b14] jd-border jd-border-[#252540] jd-rounded-16 jd-overflow-hidden">
+
+                <!-- window bar -->
+                <div
+                    class="jd-flex jd-items-center jd-gap-8 jd-px-18 jd-py-12 jd-border-b jd-border-[#1c1c30] jd-bg-[#10101e]">
+                    <span class="jd-w-12 jd-h-12 jd-rounded-full jd-bg-[#ff5f57] jd-inline-block"></span>
+                    <span class="jd-w-12 jd-h-12 jd-rounded-full jd-bg-[#febc2e] jd-inline-block"></span>
+                    <span class="jd-w-12 jd-h-12 jd-rounded-full jd-bg-[#28c840] jd-inline-block"></span>
+                    <span class="jd-font-mono jd-text-[12px] jd-text-[#6b7280] jd-ml-8">jdWind Playground — live
+                        preview</span>
+                </div>
+
+                <!-- two panes -->
+                <div class="jd-grid jd-grid-cols-2">
+
+                    <div class="jd-border-r jd-border-[#1c1c30]">
+                        <div
+                            class="jd-font-mono jd-text-[11px] jd-text-[#6b7280] jd-uppercase jd-tracking-wide jd-px-18 jd-pt-10">
+                            HTML Input</div>
+                        <textarea id="code"
+                            class="jd-w-full jd-h-[280px] jd-bg-[#020207] jd-text-green-400 jd-font-mono jd-text-[13px] jd-leading-loose jd-p-18 jd-border-none jd-outline-none jd-resize-none"
+                            spellcheck="false"><div class="jd-flex jd-flex-col jd-items-center jd-gap-16 jd-p-32 jd-bg-indigo-600 jd-rounded-16 jd-text-white">
+  <span class="jd-text-2xl jd-font-bold">jdWind 🚀</span>
+  <p class="jd-text-indigo-200 jd-text-sm">No build step needed.</p>
+  <button class="jd-bg-white jd-text-indigo-600 jd-px-20 jd-py-10 jd-rounded-8 jd-font-bold jd-cursor-pointer jd-hover:bg-indigo-50 jd-transition jd-duration-200">
+    Get Started
+  </button>
+</div></textarea>
+                    </div>
+
+                    <div>
+                        <div
+                            class="jd-font-mono jd-text-[11px] jd-text-[#6b7280] jd-uppercase jd-tracking-wide jd-px-18 jd-pt-10">
+                            Preview</div>
+                        <div class="jd-h-[280px] jd-p-20 jd-overflow-auto jd-flex jd-items-center jd-justify-center">
+                            <div id="preview"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════════════════ -->
+    <footer class="jd-border-t jd-border-[#1c1c30] jd-py-48 jd-mt-40">
+        <div class="jd-max-w-6xl jd-mx-auto jd-px-28 jd-flex jd-items-center jd-justify-between">
+            <div class="jd-font-mono jd-font-bold jd-text-lg jd-text-white">jd<span
+                    class="jd-text-indigo-400">Wind</span></div>
+            <div class="jd-text-[13px] jd-text-[#6b7280]">
+                Drop <code
+                    class="jd-font-mono jd-text-indigo-400 jd-bg-[rgba(99,102,241,0.1)] jd-px-6 jd-py-1 jd-rounded-4">&lt;script type="module" src="./src/index.js"&gt;</code>
+                and you're done.
+            </div>
+            <div class="jd-text-[13px] jd-text-[#3a3d5c]">MIT · Built with jdWind</div>
+        </div>
+    </footer>
+
+    <script>
+        // ── playground ──
+        const codeEl = document.getElementById("code");
+        const preview = document.getElementById("preview");
+
+        function updatePreview() {
+            preview.innerHTML = codeEl.value;
+            if (window.jdTailwind) window.jdTailwind();
+        }
+        codeEl.addEventListener("input", updatePreview);
+        updatePreview();
+
+        // ── dark mode ──
+        function toggleDark() {
+            document.documentElement.classList.toggle("jd-dark");
+        }
+
+        // ── color swatches ──
+        const PALETTE = {
+            red: ["#fef2f2", "#fee2e2", "#fecaca", "#fca5a5", "#f87171", "#ef4444", "#dc2626", "#b91c1c", "#991b1b", "#7f1d1d", "#450a0a"],
+            orange: ["#fff7ed", "#ffedd5", "#fed7aa", "#fdba74", "#fb923c", "#f97316", "#ea580c", "#c2410c", "#9a3412", "#7c2d12", "#431407"],
+            amber: ["#fffbeb", "#fef3c7", "#fde68a", "#fcd34d", "#fbbf24", "#f59e0b", "#d97706", "#b45309", "#92400e", "#78350f", "#451a03"],
+            yellow: ["#fefce8", "#fef9c3", "#fef08a", "#fde047", "#facc15", "#eab308", "#ca8a04", "#a16207", "#854d0e", "#713f12", "#422006"],
+            lime: ["#f7fee7", "#ecfccb", "#d9f99d", "#bef264", "#a3e635", "#84cc16", "#65a30d", "#4d7c0f", "#3f6212", "#365314", "#1a2e05"],
+            green: ["#f0fdf4", "#dcfce7", "#bbf7d0", "#86efac", "#4ade80", "#22c55e", "#16a34a", "#15803d", "#166534", "#14532d", "#052e16"],
+            emerald: ["#ecfdf5", "#d1fae5", "#a7f3d0", "#6ee7b7", "#34d399", "#10b981", "#059669", "#047857", "#065f46", "#064e3b", "#022c22"],
+            teal: ["#f0fdfa", "#ccfbf1", "#99f6e4", "#5eead4", "#2dd4bf", "#14b8a6", "#0d9488", "#0f766e", "#115e59", "#134e4a", "#042f2e"],
+            cyan: ["#ecfeff", "#cffafe", "#a5f3fc", "#67e8f9", "#22d3ee", "#06b6d4", "#0891b2", "#0e7490", "#155e75", "#164e63", "#083344"],
+            sky: ["#f0f9ff", "#e0f2fe", "#bae6fd", "#7dd3fc", "#38bdf8", "#0ea5e9", "#0284c7", "#0369a1", "#075985", "#0c4a6e", "#082f49"],
+            blue: ["#eff6ff", "#dbeafe", "#bfdbfe", "#93c5fd", "#60a5fa", "#3b82f6", "#2563eb", "#1d4ed8", "#1e40af", "#1e3a8a", "#172554"],
+            indigo: ["#eef2ff", "#e0e7ff", "#c7d2fe", "#a5b4fc", "#818cf8", "#6366f1", "#4f46e5", "#4338ca", "#3730a3", "#312e81", "#1e1b4b"],
+            violet: ["#f5f3ff", "#ede9fe", "#ddd6fe", "#c4b5fd", "#a78bfa", "#8b5cf6", "#7c3aed", "#6d28d9", "#5b21b6", "#4c1d95", "#2e1065"],
+            purple: ["#faf5ff", "#f3e8ff", "#e9d5ff", "#d8b4fe", "#c084fc", "#a855f7", "#9333ea", "#7e22ce", "#6b21a8", "#581c87", "#3b0764"],
+            fuchsia: ["#fdf4ff", "#fae8ff", "#f5d0fe", "#f0abfc", "#e879f9", "#d946ef", "#c026d3", "#a21caf", "#86198f", "#701a75", "#4a044e"],
+            pink: ["#fdf2f8", "#fce7f3", "#fbcfe8", "#f9a8d4", "#f472b6", "#ec4899", "#db2777", "#be185d", "#9d174d", "#831843", "#500724"],
+            rose: ["#fff1f2", "#ffe4e6", "#fecdd3", "#fda4af", "#fb7185", "#f43f5e", "#e11d48", "#be123c", "#9f1239", "#881337", "#4c0519"],
+            slate: ["#f8fafc", "#f1f5f9", "#e2e8f0", "#cbd5e1", "#94a3b8", "#64748b", "#475569", "#334155", "#1e293b", "#0f172a", "#020617"],
+            gray: ["#f9fafb", "#f3f4f6", "#e5e7eb", "#d1d5db", "#9ca3af", "#6b7280", "#4b5563", "#374151", "#1f2937", "#111827", "#030712"],
+            zinc: ["#fafafa", "#f4f4f5", "#e4e4e7", "#d4d4d8", "#a1a1aa", "#71717a", "#52525b", "#3f3f46", "#27272a", "#18181b", "#09090b"],
+            neutral: ["#fafafa", "#f5f5f5", "#e5e5e5", "#d4d4d4", "#a3a3a3", "#737373", "#525252", "#404040", "#262626", "#171717", "#0a0a0a"],
+            stone: ["#fafaf9", "#f5f5f4", "#e7e5e4", "#d6d3d1", "#a8a29e", "#78716c", "#57534e", "#44403c", "#292524", "#1c1917", "#0c0a09"],
+            taupe: ["#f9f7f5", "#f0ece7", "#e0d8cf", "#c9bdb1", "#b09f90", "#97836f", "#7e6b5a", "#68574a", "#57483e", "#4a3e36", "#27201c"],
+            mauve: ["#faf5fb", "#f3eaf6", "#e8d5ed", "#d6b4de", "#be8cca", "#a568b4", "#8c4e99", "#753e80", "#623569", "#522e57", "#321535"],
+            mist: ["#f4f7f9", "#e8eef3", "#cddce7", "#a8c2d4", "#7da4bc", "#5e89a4", "#4b6f89", "#3d5a70", "#354d5f", "#2f4151", "#1f2d38"],
+            olive: ["#f8f9f0", "#eef1da", "#dde3b8", "#c4cf8c", "#aab960", "#8fa040", "#6f7e30", "#566228", "#454f23", "#3b4320", "#1e2310"],
+        };
+
+        const grid = document.getElementById("color-grid");
+        Object.entries(PALETTE).forEach(([name, shades]) => {
+            const wrap = document.createElement("div");
+            wrap.style.cssText = "border-radius:10px;overflow:hidden;border:1px solid #1c1c30;transition:transform .2s;cursor:default";
+            wrap.onmouseenter = () => wrap.style.transform = "scale(1.04)";
+            wrap.onmouseleave = () => wrap.style.transform = "";
+
+            const strip = document.createElement("div");
+            strip.style.display = "grid";
+            strip.style.gridTemplateRows = "repeat(11,12px)";
+            shades.forEach(hex => {
+                const s = document.createElement("div");
+                s.style.background = hex;
+                strip.appendChild(s);
+            });
+
+            const label = document.createElement("div");
+            label.style.cssText = "padding:8px 10px;background:#0b0b14;font-family:'JetBrains Mono',monospace;font-size:11px;color:#6b7280";
+            label.textContent = name;
+
+            wrap.appendChild(strip);
+            wrap.appendChild(label);
+            grid.appendChild(wrap);
+        });
+
+        // ── scroll reveal ──
+        const io = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+            });
+        }, { threshold: 0.08 });
+        document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+    </script>
+
+</body>
+
+</html>
